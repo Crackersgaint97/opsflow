@@ -73,7 +73,7 @@ Until that milestone lands, see the current GitHub Actions workflow for reposito
 
 ## Status
 
-Repository bootstrap is complete. The first implementation milestone is the end-to-end job workflow.
+The backend workflow foundation is in place. PostgreSQL persistence, authentication, billing, and the React interface are the next implementation milestones.
 
 ## License
 

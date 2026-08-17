@@ -9,20 +9,23 @@ permissions:
   contents: read
 
 jobs:
-  repository-bootstrap:
-    name: Repository bootstrap
+  backend:
+    name: Backend build and test
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate expected project boundaries
-        shell: bash
-        run: |
-          set -euo pipefail
-          for path in src/OpsFlow.Api src/OpsFlow.Domain src/OpsFlow.Application src/OpsFlow.Infrastructure tests/OpsFlow.UnitTests tests/OpsFlow.IntegrationTests frontend infra/terraform infra/kubernetes docs; do
-            test -d "$path"
-          done
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.x
 
-      # The restore, test, build, container, dependency-scan, and deployment jobs
-      # will be enabled as the corresponding implementation milestones land.
+      - name: Restore dependencies
+        run: dotnet restore OpsFlow.sln
+
+      - name: Build
+        run: dotnet build OpsFlow.sln --no-restore --configuration Release
+
+      - name: Run tests
+        run: dotnet test OpsFlow.sln --no-build --configuration Release --logger trx --collect "XPlat Code Coverage"
