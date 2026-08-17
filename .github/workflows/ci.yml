@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-bootstrap:
+    name: Repository bootstrap
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate expected project boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in src/OpsFlow.Api src/OpsFlow.Domain src/OpsFlow.Application src/OpsFlow.Infrastructure tests/OpsFlow.UnitTests tests/OpsFlow.IntegrationTests frontend infra/terraform infra/kubernetes docs; do
+            test -d "$path"
+          done
+
+      # The restore, test, build, container, dependency-scan, and deployment jobs
+      # will be enabled as the corresponding implementation milestones land.
